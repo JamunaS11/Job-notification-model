@@ -1,0 +1,39 @@
+import requests
+from twilio.rest import Client
+
+acc_SID = "your acc_SID"
+auth_token = "Your auth_token"
+
+client = Client(acc_SID, auth_token)
+
+students = ['whatsapp:+91xxxxxxxxxxx', 'whatsapp:+91xxxxxxxxx']
+
+url = "https://remoteok.com/api"
+jobs = requests.get(url).json()
+
+for job in jobs:
+    if isinstance(job, dict):
+
+        title = job.get("position", "")
+
+        if ("java" in title.lower() or 
+            "engineer" in title.lower() or 
+            "machine" in title.lower()):
+
+            message = f"""
+ Python Job Alert
+
+ Company: {job.get("company")}
+ Role: {title}
+ Link: {job.get("url")}
+"""
+
+            for number in students:
+                client.messages.create(
+                    from_='whatsapp:+14155238886',
+                    body=message,
+                    to=number
+                )
+
+            print("Message sent to all")
+            break
